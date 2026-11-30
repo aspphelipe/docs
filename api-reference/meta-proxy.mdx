@@ -60,6 +60,38 @@ response = httpx.post(
 print(response.json())
 ```
 
+## Enviar template
+
+Template é a única mensagem que pode iniciar uma conversa ou ser enviada fora da janela de 24 horas. Ele precisa estar **aprovado pela Meta** no canal que envia (veja na página Templates do painel ou em [Listar templates](#listar-templates)). O envio usa o mesmo endpoint, com `type: "template"`, o `name` e o `language.code` exatos do template e um parâmetro para cada variável.
+
+```bash
+curl -X POST "https://api.coexy.com.br/functions/v1/meta-proxy/{phone_number_id}/messages" \
+  -H "Authorization: Bearer <channel_token>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "messaging_product": "whatsapp",
+    "to": "5511999999999",
+    "type": "template",
+    "template": {
+      "name": "confirmacao_pedido",
+      "language": { "code": "pt_BR" },
+      "components": [
+        { "type": "body", "parameters": [{ "type": "text", "text": "Ana" }, { "type": "text", "text": "#4521" }] }
+      ]
+    }
+  }'
+```
+
+Os parâmetros seguem a ordem das variáveis do texto (`{{1}}`, `{{2}}`...). Template sem variáveis não precisa de `components`.
+
+Template com **variáveis com nome** (`{{nome_cliente}}`) leva o nome de cada uma em `parameter_name`, e a ordem deixa de importar:
+
+```json
+{ "type": "body", "parameters": [{ "type": "text", "parameter_name": "nome_cliente", "text": "Ana" }] }
+```
+
+A resposta traz o `wamid` da mensagem. A entrega e a leitura chegam depois pelo webhook, nos eventos de status.
+
 ## Listar templates
 
 ```bash

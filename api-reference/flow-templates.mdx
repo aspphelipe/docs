@@ -1,0 +1,81 @@
+---
+title: 'Templates com botão de Flow'
+description: 'Crie um template que abre um WhatsApp Flow e envie pela API'
+---
+
+Um template com botão de Flow abre um [WhatsApp Flow](/flows-endpoint) quando o cliente toca no botão. Como todo
+template, ele pode ser enviado para qualquer contato, a qualquer hora, depois de aprovado pela Meta.
+
+## Criar no painel
+
+1. Crie e publique o Flow em **Flows**.
+2. Em **Templates → Novo template**, adicione um botão do tipo **Flow** e escolha o Flow. O preview abre o Flow
+   simulado quando você toca no botão.
+3. Clique em **Salvar e publicar nos canais**. Nos canais em que o Flow ainda não está publicado, a Coexy publica o
+   Flow e depois envia o template para a Meta.
+
+Regras:
+
+- Só 1 botão de Flow por template.
+- O botão não existe em templates de autenticação.
+- Um canal com criptografia incompatível com o endpoint do Flow fica bloqueado, com o motivo.
+
+### Flow com endpoint: a chave fica em cada número
+
+O template aprovado vale para todos os números da conta WhatsApp Business, mas a chave de criptografia de um Flow
+com endpoint fica em cada número. Sem ela, a Meta recusa o envio com `Missing Flows Signed Public Key`.
+
+- Nos números que você escolhe ao publicar o template, a Coexy cadastra a chave dela quando o Flow usa o endpoint
+  da Coexy e o número ainda não tem chave.
+- Na página do template, **Números que enviam este template** mostra cada número da conta. O botão
+  **Preparar este número** cadastra a chave num número que ficou de fora, por exemplo um número conectado depois.
+- Num número que já usa a chave do seu servidor, um Flow com o endpoint da Coexy não abre (cabe uma chave por
+  número). O inverso também vale. Esses números aparecem bloqueados, com o motivo.
+- Flow sem endpoint não precisa de chave e abre em qualquer número.
+
+A Coexy escolhe sozinha o `flow_id` de cada conta WhatsApp Business (ele é diferente em cada uma), a tela de
+abertura e a ação:
+
+- **Flow sem endpoint:** abre na primeira tela.
+- **Flow com endpoint:** a primeira tela vem do seu endpoint, na ação `INIT`.
+
+## Enviar pela API
+
+No `name` vai o **nome do template**, não o nome do Flow:
+
+```bash
+curl -X POST https://api.coexy.com.br/functions/v1/meta-proxy/<PHONE_NUMBER_ID>/messages \
+  -H "Authorization: Bearer <CHANNEL_TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "messaging_product": "whatsapp",
+    "to": "5511999999999",
+    "type": "template",
+    "template": {
+      "name": "pesquisa_satisfacao",
+      "language": { "code": "pt_BR" },
+      "components": [{
+        "type": "button", "sub_type": "flow", "index": "0",
+        "parameters": [{ "type": "action", "action": { "flow_token": "atendimento-123" } }]
+      }]
+    }
+  }'
+```
+
+- `index` é a posição do botão de Flow entre os botões do template, começando em 0. A página do template no painel
+  mostra o body pronto, em JSON, n8n e cURL.
+- `flow_token` é opcional (padrão `unused`). Ele volta junto com as respostas, no webhook de mensagem
+  (`interactive.nfm_reply.response_json`).
+
+## Enviar sem template
+
+Para quem falou com você nas últimas 24 horas, o Flow pode ir direto, como mensagem interativa
+(`"type": "interactive"`, `"interactive": { "type": "flow", ... }`). É uma mensagem de serviço: a Meta cobra depois
+das 1.000 gratuitas por número no mês. Depois de publicar um Flow, o painel mostra esse body pronto.
+
+## Pelo MCP
+
+- `templates_create` aceita `{ "type": "FLOW", "text": "Responder", "flow_id": "<id do Flow da Coexy>" }`.
+- Publique o Flow nos canais com `flows_publish` antes de `templates_submit`. Sem isso, o canal volta `FAILED` com a
+  instrução.
+- `templates_send_test` aceita `values.flow_token`.

@@ -1,0 +1,42 @@
+---
+title: Janelas e cobrança da Meta
+description: Janela de atendimento de 24 horas, janela gratuita de anúncios e o que a Meta cobra em cada caso.
+---
+
+A Meta cobra **por mensagem entregue**, conforme a categoria e o país de quem recebe. Mensagens que o cliente manda para você não são cobradas. A cobrança é da Meta, na forma de pagamento do portfólio empresarial ao qual o número está vinculado; a Coexy não acrescenta margem. Os preços em reais ficam na página **Plano** do painel, em "Ver quanto custa cada mensagem".
+
+## Janela de atendimento (24 horas)
+
+Quando o contato manda uma mensagem ou liga para o seu número, abre uma janela de **24 horas**. Cada nova mensagem dele recomeça a contagem.
+
+- **Dentro da janela** você pode responder com mensagem livre (texto, mídia, botões, listas) ou com template.
+- **Fora da janela** só sai template aprovado. Mensagem livre fora da janela é recusada pela Meta com o erro `131047`.
+
+## O que é cobrado (desde 1º de outubro de 2026)
+
+| Mensagem | Dentro da janela de atendimento | Fora da janela |
+|---|---|---|
+| Resposta livre (atendimento) | 1.000 grátis por número por mês; depois, cobrada | Não pode ser enviada |
+| Template de utilidade | Cobrado | Cobrado |
+| Template de marketing | Cobrado | Cobrado |
+| Template de autenticação | Cobrado | Cobrado |
+
+- A franquia de **1.000 respostas de atendimento** vale por número, zera todo mês e não acumula.
+- Até 30/09/2026 o template de utilidade enviado dentro da janela era grátis. Agora é cobrado.
+- Sem forma de pagamento cadastrada na Meta, ela entrega respostas de atendimento só dentro da franquia grátis.
+
+## Janela gratuita de anúncios (até 7 dias)
+
+Quando o contato chega por um **anúncio de clique para o WhatsApp** (pelo app do WhatsApp no Android ou iOS; WhatsApp Web e desktop não contam), a conversa começa com a janela de atendimento normal. Se você responder dentro dessas 24 horas:
+
+- essa resposta não é cobrada;
+- abre a **janela gratuita** (*free entry point*), que fica aberta por **até 7 dias** a partir da sua resposta;
+- nela, marketing, utilidade, autenticação e atendimento **não são cobrados**, inclusive templates.
+
+A janela vale para o par número da empresa e contato. As mensagens do agente de IA da própria Meta (Meta Business Agent) continuam cobradas.
+
+## Como saber o que foi cobrado
+
+Cada status de mensagem enviada chega no seu [webhook](/receiving-events/overview) com o objeto `pricing` da Meta: `category` (`marketing`, `utility`, `authentication`, `service`), `billable` e `type`. Mensagem gratuita vem com `billable: false`; o `type` diz o motivo, por exemplo `free_entry_point` na janela gratuita de anúncio, e `regular` quando é cobrada.
+
+Fonte: [preços da plataforma WhatsApp Business](https://developers.facebook.com/docs/whatsapp/pricing).

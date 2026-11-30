@@ -43,7 +43,9 @@
         "group": "Enviar Mensagens",
         "pages": [
           "api-reference/meta-proxy",
-          "api-reference/otp-templates"
+          "guides/janelas-e-cobranca",
+          "api-reference/otp-templates",
+          "api-reference/flow-templates"
         ]
       },
       {

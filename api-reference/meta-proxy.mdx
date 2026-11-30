@@ -32,7 +32,7 @@ curl -X POST "https://api.coexy.com.br/functions/v1/meta-proxy/{phone_number_id}
   }'
 ```
 
-Templates, botões, listas, CTA com URL e os demais tipos usam o mesmo endpoint, com o body da documentação da Meta. Mensagens que não são template só podem ser enviadas dentro da janela de 24 horas aberta pelo contato.
+Templates, botões, listas, CTA com URL e os demais tipos usam o mesmo endpoint, com o body da documentação da Meta. Mensagens que não são template só podem ser enviadas dentro da janela de 24 horas aberta pelo contato. O que é cobrado em cada caso está em [Janelas e cobrança da Meta](/guides/janelas-e-cobranca).
 
 Para evitar envio duplicado em retentativas, inclua `idempotency_key` no body. O Coexy remove o campo antes de repassar à Meta. A chave vale **por canal, por 7 dias** a partir do envio aceito:
 
